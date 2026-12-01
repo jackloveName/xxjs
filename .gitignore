@@ -17,6 +17,26 @@ xcuserdata/
 timeline.xctimeline
 playground.xcworkspace
 
+
+# === 编译产物与输出目录（必须忽略）===
+output/
+DerivedData/
+
+# === 非代码文档与设计资料（按需保留或删除）===
+docs/
+design/
+design-qa.md
+scripts/
+
+# === macOS 与 Xcode 系统垃圾文件 ===
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
 # Swift Package Manager
 #
 # Add this line if you want to avoid checking in source code from Swift Package Manager dependencies.
