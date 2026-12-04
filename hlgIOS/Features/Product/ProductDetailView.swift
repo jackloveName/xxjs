@@ -124,11 +124,11 @@ struct ProductDetailView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial)
                     .clipShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .padding(.leading, 14)
             .padding(.top, 10)
             .accessibilityLabel("返回")
@@ -222,7 +222,7 @@ struct ProductDetailView: View {
                     showsChevron: true
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
 
             Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 18)
 
@@ -349,7 +349,7 @@ struct ProductDetailView: View {
                                     }
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(AppPressableButtonStyle())
                         }
                     }
                     .padding(.horizontal, 18)
@@ -381,7 +381,7 @@ struct ProductDetailView: View {
                     .background(isSoldOut ? Color(white: 0.92) : Theme.accent.opacity(0.10))
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(isSoldOut)
 
             Button {
@@ -395,7 +395,7 @@ struct ProductDetailView: View {
                     .background(isSoldOut ? Color(white: 0.92) : Theme.accent)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(isSoldOut)
         }
         .padding(.horizontal, 14)
@@ -417,8 +417,10 @@ struct ProductDetailView: View {
             }
             .foregroundStyle(Theme.ink2)
             .frame(width: 44)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     @ViewBuilder

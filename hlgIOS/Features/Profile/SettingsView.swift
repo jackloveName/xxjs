@@ -16,30 +16,26 @@ struct SettingsView: View {
                     LegalDocumentLink(document: .privacy) {
                         settingsRow("隐私政策", icon: "hand.raised")
                     }
-                    .buttonStyle(.plain)
-
-                    divider
+                    .buttonStyle(AppPressableButtonStyle())
 
                     LegalDocumentLink(document: .registration) {
                         settingsRow("用户注册协议", icon: "doc.text")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 settingsGroup("通知与存储") {
                     Button(action: openSystemSettings) {
                         settingsRow("通知权限与系统设置", icon: "gear")
                     }
-                    .buttonStyle(.plain)
-
-                    divider
+                    .buttonStyle(AppPressableButtonStyle())
 
                     Button {
                         showsClearConfirmation = true
                     } label: {
                         settingsRow("清除缓存", icon: "trash", value: cacheSize)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 if session.isLoggedIn {
@@ -49,9 +45,7 @@ struct SettingsView: View {
                         } label: {
                             settingsRow("修改密码", icon: "lock.rotation")
                         }
-                        .buttonStyle(.plain)
-
-                        divider
+                        .buttonStyle(AppPressableButtonStyle())
 
                         NavigationLink {
                             AccountCancellationView()
@@ -62,14 +56,13 @@ struct SettingsView: View {
                                 tint: Color(red: 0.78, green: 0.17, blue: 0.12)
                             )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
                 }
 
                 settingsGroup("关于") {
                     settingsRow("应用名称", icon: "heart", value: AppBrand.name, showsChevron: false)
-                    divider
-                    settingsRow("当前版本", icon: "info.circle", value: "1.0.0", showsChevron: false)
+                    settingsRow("当前版本", icon: "info.circle", value: AppVersion.current, showsChevron: false)
                 }
 
                 Text("\(AppBrand.name)会按隐私政策处理账号、订单和收货信息。")
@@ -100,13 +93,6 @@ struct SettingsView: View {
         }
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(Theme.line)
-            .frame(height: 1)
-            .padding(.leading, 50)
-    }
-
     private func settingsGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
@@ -114,9 +100,7 @@ struct SettingsView: View {
                 .foregroundStyle(Theme.ink3)
                 .padding(.leading, 4)
 
-            VStack(spacing: 0) { content() }
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            VStack(spacing: 8) { content() }
         }
     }
 
@@ -154,8 +138,10 @@ struct SettingsView: View {
             }
         }
         .padding(.horizontal, 14)
-        .frame(height: 52)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func openSystemSettings() {

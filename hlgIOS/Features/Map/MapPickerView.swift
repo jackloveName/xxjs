@@ -130,11 +130,11 @@ struct MapPickerView: View {
                 Spacer()
             }
             .padding(.horizontal, 12)
-            .frame(height: 42)
+            .frame(height: 44)
             .background(.regularMaterial)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     private var currentLocationButton: some View {
@@ -146,11 +146,11 @@ struct MapPickerView: View {
             Image(systemName: "location.fill")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.accent)
-                .frame(width: 42, height: 42)
+                .frame(width: 44, height: 44)
                 .background(.regularMaterial)
                 .clipShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
         .accessibilityLabel("定位到当前位置")
     }
 
@@ -205,7 +205,7 @@ struct MapPickerView: View {
             .foregroundStyle(enabled ? Theme.ink : Theme.ink3)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity)
-            .frame(height: 34)
+            .frame(height: 44)
             .background(.regularMaterial)
             .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
@@ -260,7 +260,7 @@ struct MapPickerView: View {
                         .background(Theme.accent)
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
 
         }
@@ -495,11 +495,11 @@ private struct PlaceSearchSheet: View {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(Theme.ink3)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 42)
+                .frame(height: 44)
                 .background(Color(white: 0.95))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .padding(16)
@@ -526,7 +526,7 @@ private struct PlaceSearchSheet: View {
                         }
                         .padding(.vertical, 4)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
                 .listStyle(.plain)
             }

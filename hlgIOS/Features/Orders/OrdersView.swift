@@ -123,11 +123,11 @@ struct OrdersView: View {
                         .font(.system(size: 13, weight: filter == item ? .medium : .regular))
                         .foregroundStyle(filter == item ? Color.white : Theme.ink2)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 32)
+                        .frame(height: 44)
                         .background(filter == item ? Theme.ink : Color(white: 0.95))
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
         }
         .padding(.horizontal, 12)
@@ -245,10 +245,10 @@ struct OrdersView: View {
                         .font(.system(size: 13.5))
                         .foregroundStyle(Theme.ink2)
                         .padding(.horizontal, 18)
-                        .frame(height: 34)
+                        .frame(height: 44)
                         .overlay(Capsule().stroke(Color(white: 0.88), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
 
                 if order.status == 1, !isExpired {
                     Button {
@@ -258,11 +258,11 @@ struct OrdersView: View {
                             .font(.system(size: 13.5, weight: .medium))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 22)
-                            .frame(height: 34)
+                            .frame(height: 44)
                             .background(Theme.accent)
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
             }
         }

@@ -2,9 +2,9 @@ import Foundation
 
 enum WebURLPolicy {
     static func safeURL(from value: String) -> URL? {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isSafe(trimmed),
-              let components = URLComponents(string: trimmed),
+        guard let normalized = normalizedURLString(value),
+              isSafe(normalized),
+              let components = URLComponents(string: normalized),
               components.host?.isEmpty == false else {
             return nil
         }
@@ -12,8 +12,9 @@ enum WebURLPolicy {
     }
 
     static func isSafe(_ value: String) -> Bool {
+        let normalized = normalizedURLString(value) ?? value
         guard let components = URLComponents(
-            string: value.trimmingCharacters(in: .whitespacesAndNewlines)
+            string: normalized
         ),
               let scheme = components.scheme?.lowercased(),
               ["http", "https"].contains(scheme) else {
@@ -40,5 +41,48 @@ enum WebURLPolicy {
         queryItems.append(URLQueryItem(name: "statusHeight", value: "0"))
         components.queryItems = queryItems
         return components.url
+    }
+
+    /// Server-provided H5 links sometimes contain JSON-escaped slashes,
+    /// URL-encoded schemes, quotes, or HTML entities.
+    static func normalizedURLString(_ value: String) -> String? {
+        var text = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+
+        text = text
+            .replacingOccurrences(of: "&amp;", with: "&")
+            .replacingOccurrences(of: "&#38;", with: "&")
+            .replacingOccurrences(of: "&#x2F;", with: "/", options: .caseInsensitive)
+            .replacingOccurrences(of: "&#47;", with: "/")
+            .replacingOccurrences(of: "&quot;", with: "\"")
+            .replacingOccurrences(of: "\\/", with: "/")
+            .replacingOccurrences(of: "\\:", with: ":")
+
+        if text.count >= 2,
+           let first = text.first,
+           let last = text.last,
+           first == last,
+           first == "\"" || first == "'" {
+            text.removeFirst()
+            text.removeLast()
+            text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        if text.range(
+            of: #"^https?%3A%2F%2F"#,
+            options: [.regularExpression, .caseInsensitive]
+        ) != nil,
+           let decoded = text.removingPercentEncoding {
+            text = decoded
+        }
+
+        text = text.replacingOccurrences(
+            of: #"^(https?):(?!/)"#,
+            with: "$1://",
+            options: [.regularExpression, .caseInsensitive]
+        )
+
+        guard !text.isEmpty else { return nil }
+        return text
     }
 }

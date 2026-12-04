@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
     @EnvironmentObject private var session: SessionStore
+    @EnvironmentObject private var router: AppRouter
     @Environment(\.dismiss) private var dismiss
 
     enum Mode {
@@ -12,14 +13,12 @@ struct LoginView: View {
     private enum Field: Hashable {
         case mobile
         case code
-        case userName
         case password
     }
 
     @State private var mode: Mode = .code
     @State private var mobile = ""
     @State private var code = ""
-    @State private var userName = ""
     @State private var password = ""
     @State private var countdown = 0
     @State private var countdownTask: Task<Void, Never>?
@@ -53,12 +52,15 @@ struct LoginView: View {
                 loginButton
                     .padding(.top, 18)
 
+                browseButton
+                    .padding(.top, 8)
+
                 Text("认真选择，安心生活")
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.ink3)
                     .tracking(0.5)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 18)
+                    .padding(.top, 8)
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
@@ -73,6 +75,22 @@ struct LoginView: View {
         .toolbar(.hidden, for: .tabBar)
         .interactiveDismissDisabled()
         .background(NavigationPopGestureDisabler())
+        .onChange(of: mobile) { _, value in
+            let digits = String(
+                value.filter { $0.isASCII && $0.isNumber }.prefix(11)
+            )
+            if digits != value {
+                mobile = digits
+            }
+        }
+        .onChange(of: code) { _, value in
+            let digits = String(
+                value.filter { $0.isASCII && $0.isNumber }.prefix(6)
+            )
+            if digits != value {
+                code = digits
+            }
+        }
         .onDisappear { countdownTask?.cancel() }
     }
 
@@ -182,7 +200,7 @@ struct LoginView: View {
                 y: 6
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
         .opacity(isLoading ? 0.72 : 1)
         .disabled(isLoading)
     }
@@ -195,8 +213,30 @@ struct LoginView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var browseButton: some View {
+        Button {
+            router.returnHome(resetNavigation: true)
+            dismiss()
+        } label: {
+            HStack(spacing: 5) {
+                Text("先逛逛，稍后登录")
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+            }
+            .font(.system(size: 12.5, weight: .medium))
+            .foregroundStyle(Theme.ink2)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(AppPressableButtonStyle())
+        .accessibilityHint("不登录，直接浏览首页商品")
+    }
+
     private func modeButton(_ title: String, _ value: Mode) -> some View {
         Button {
+            guard mode != value else { return }
+            focusedField = nil
             mode = value
             errorText = nil
         } label: {
@@ -211,7 +251,7 @@ struct LoginView: View {
                         .opacity(mode == value ? 1 : 0)
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
         .animation(.easeInOut(duration: 0.18), value: mode)
     }
 
@@ -230,10 +270,11 @@ struct LoginView: View {
                 codeField
             } else {
                 inputField(
-                    icon: "person.fill",
-                    placeholder: "请输入账号",
-                    text: $userName,
-                    field: .userName
+                    icon: "iphone",
+                    placeholder: "请输入手机号",
+                    text: $mobile,
+                    keyboard: .numberPad,
+                    field: .mobile
                 )
                 fieldDivider(active: focusedField == .password)
                 passwordField
@@ -252,9 +293,14 @@ struct LoginView: View {
                 .font(.system(size: 15.5))
                 .tracking(2)
                 .keyboardType(.numberPad)
+                .textContentType(.oneTimeCode)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .submitLabel(.done)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
                 .focused($focusedField, equals: .code)
+                .onSubmit { focusedField = nil }
 
             Button(countdown > 0 ? "\(countdown) 秒" : "获取验证码") {
                 Task { await sendCode() }
@@ -285,18 +331,30 @@ struct LoginView: View {
                 }
             }
             .font(.system(size: 15))
+            .textContentType(.password)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .submitLabel(.done)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
             .focused($focusedField, equals: .password)
+            .onSubmit { focusedField = nil }
 
             Button {
+                let shouldKeepFocus = focusedField == .password
                 showsPassword.toggle()
+                if shouldKeepFocus {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(50))
+                        focusedField = .password
+                    }
+                }
             } label: {
                 Image(systemName: showsPassword ? "eye.slash.fill" : "eye.fill")
                     .font(.system(size: 14))
                     .foregroundStyle(Theme.ink3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .accessibilityLabel(showsPassword ? "隐藏密码" : "显示密码")
         }
         .padding(.horizontal, 14)
@@ -322,9 +380,16 @@ struct LoginView: View {
             TextField(placeholder, text: text)
                 .font(.system(size: 15))
                 .keyboardType(keyboard)
+                .textContentType(.telephoneNumber)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .submitLabel(.next)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
                 .focused($focusedField, equals: field)
+                .onSubmit {
+                    focusedField = mode == .code ? .code : .password
+                }
         }
         .padding(.horizontal, 14)
         .frame(height: 58)
@@ -375,9 +440,10 @@ struct LoginView: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(width: 18, height: 18)
+                .frame(width: 24, height: 24)
+                .appTouchTarget()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .accessibilityLabel(hasAcceptedAgreements ? "已同意协议" : "未同意协议")
 
             VStack(alignment: .leading, spacing: 4) {
@@ -457,12 +523,17 @@ struct LoginView: View {
                 }
                 result = try await MallAPI.loginWithCode(mobile: mobile, code: code)
             } else {
-                guard !userName.isEmpty, !password.isEmpty else {
+                guard mobile.range(of: "^1\\d{10}$", options: .regularExpression) != nil else {
                     isLoading = false
-                    errorText = "请输入账号和密码"
+                    errorText = "请输入正确的手机号"
                     return
                 }
-                result = try await MallAPI.login(userName: userName, password: password)
+                guard !password.isEmpty else {
+                    isLoading = false
+                    errorText = "请输入密码"
+                    return
+                }
+                result = try await MallAPI.login(userName: mobile, password: password)
             }
 
             guard let token = result.resolvedToken, !token.isEmpty else {
@@ -474,6 +545,7 @@ struct LoginView: View {
             let profile = try? await MallAPI.userInfo()
             session.signIn(token: token, profile: profile)
             isLoading = false
+            router.returnHome(resetNavigation: true)
             dismiss()
         } catch {
             isLoading = false

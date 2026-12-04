@@ -66,57 +66,66 @@ struct FavoritesView: View {
     }
 
     private func card(_ item: FavoriteItem) -> some View {
-        NavigationLink {
-            ProductDetailView(spu: item.asSpu)
-        } label: {
-            VStack(alignment: .leading, spacing: 7) {
-                Color(white: 0.96)
-                    .aspectRatio(1, contentMode: .fit)
-                    .overlay {
-                        RemoteImage(
-                            path: item.mainImgUrl,
-                            onFailure: {
-                                failedImageProductIDs.insert(item.id)
-                            }
-                        )
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(alignment: .topTrailing) {
-                        Button {
-                            Task { await remove(item) }
-                        } label: {
-                            Image(systemName: "heart.fill")
-                                .font(.system(size: 15))
-                                .foregroundStyle(Theme.accent)
-                                .frame(width: 30, height: 30)
-                                .background(.ultraThinMaterial)
-                                .clipShape(Circle())
+        ZStack(alignment: .topTrailing) {
+            NavigationLink {
+                ProductDetailView(spu: item.asSpu)
+            } label: {
+                cardContent(item)
+            }
+            .buttonStyle(AppPressableButtonStyle())
+            .contentShape(Rectangle())
+
+            Button {
+                Task { await remove(item) }
+            } label: {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 16))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 36, height: 36)
+                    .background(.ultraThinMaterial)
+                    .clipShape(Circle())
+                    .appTouchTarget()
+            }
+            .buttonStyle(AppPressableButtonStyle())
+            .accessibilityLabel("取消收藏")
+            .padding(6)
+        }
+    }
+
+    private func cardContent(_ item: FavoriteItem) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Color(white: 0.96)
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    RemoteImage(
+                        path: item.mainImgUrl,
+                        onFailure: {
+                            failedImageProductIDs.insert(item.id)
                         }
-                        .buttonStyle(.plain)
-                        .padding(8)
-                    }
-
-                Text(item.spuName ?? "商品")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if let point = item.sellingPoint, !point.isEmpty {
-                    Text(point)
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.ink2)
-                        .lineLimit(1)
+                    )
                 }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                if AppConfig.showsPrice {
-                    Text("¥" + String(format: "%.2f", item.priceYuan))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
-                }
+            Text(item.spuName ?? "商品")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let point = item.sellingPoint, !point.isEmpty {
+                Text(point)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.ink2)
+                    .lineLimit(1)
+            }
+
+            if AppConfig.showsPrice {
+                Text("¥" + String(format: "%.2f", item.priceYuan))
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
             }
         }
-        .buttonStyle(.plain)
+        .contentShape(Rectangle())
     }
 
     private func load() async {

@@ -62,6 +62,7 @@ struct BorrowFeatureCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .stroke(Color.white.opacity(0.78), lineWidth: 1)
+                .allowsHitTesting(false)
         }
         .shadow(
             color: Color(red: 0xC2 / 255, green: 0x41 / 255, blue: 0x0C / 255).opacity(0.07),
@@ -166,6 +167,7 @@ struct BorrowFeatureCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(Color(red: 0xFF / 255, green: 0xED / 255, blue: 0xD5 / 255), lineWidth: 1)
+                .allowsHitTesting(false)
         }
         .shadow(
             color: Color(red: 0xEA / 255, green: 0x58 / 255, blue: 0x0C / 255).opacity(0.12),
@@ -266,6 +268,7 @@ struct BorrowFeatureCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 17, style: .continuous)
                 .stroke(Color(red: 0xFF / 255, green: 0xED / 255, blue: 0xD5 / 255).opacity(0.8), lineWidth: 1)
+                .allowsHitTesting(false)
         }
         .accessibilityElement(children: .combine)
         .animation(.easeInOut(duration: 0.65), value: isVerified)

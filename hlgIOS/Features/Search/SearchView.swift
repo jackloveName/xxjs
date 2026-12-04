@@ -56,18 +56,20 @@ struct SearchView: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 14))
                             .foregroundStyle(Theme.ink3)
+                            .appTouchTarget()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
             }
             .padding(.horizontal, 11)
-            .frame(height: 38)
+            .frame(height: 44)
             .background(Color(white: 0.95))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             Button("取消") { dismiss() }
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.ink2)
+                .appTouchTarget()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -115,7 +117,8 @@ struct SearchView: View {
                                 }
                             )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
+                        .contentShape(Rectangle())
                     }
                 }
                 .padding(16)
@@ -173,12 +176,12 @@ struct FlowChips: View {
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.ink2)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 32)
+                        .frame(height: 44)
                         .background(Color.white)
                         .clipShape(Capsule())
                         .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
         }
     }

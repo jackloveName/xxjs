@@ -120,7 +120,7 @@ struct RefundDetailView: View {
                             .background(Color(white: 0.95))
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                     .padding(.top, 4)
                 }
             }

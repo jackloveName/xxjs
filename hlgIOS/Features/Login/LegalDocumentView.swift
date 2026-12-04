@@ -94,6 +94,14 @@ struct LegalDocumentView: View {
                 with: "",
                 options: [.regularExpression, .caseInsensitive]
             )
+            .replacingOccurrences(
+                of: "${name}",
+                with: "贵州鑫旺谷网络科技有限公司"
+            )
+            .replacingOccurrences(
+                of: "${email}",
+                with: "zjwzpgc@outlook.com"
+            )
             .replacingOccurrences(of: "心选工坊", with: AppBrand.name)
             guard !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw APIError.decoding("协议内容为空")

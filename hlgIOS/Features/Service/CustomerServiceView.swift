@@ -118,11 +118,11 @@ struct CustomerServiceView: View {
                     .font(.system(size: 13.5, weight: .medium))
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 40)
+                    .frame(height: 44)
                     .background(Theme.accent.opacity(0.10))
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
 
             Button {
                 Task { await connect() }
@@ -131,11 +131,11 @@ struct CustomerServiceView: View {
                     .font(.system(size: 13.5))
                     .foregroundStyle(Theme.ink2)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 40)
+                    .frame(height: 44)
                     .background(Color(white: 0.95))
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -148,13 +148,13 @@ struct CustomerServiceView: View {
                 .foregroundStyle(Theme.ink3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 14)
-                .frame(height: 38)
+                .frame(height: 44)
                 .background(Color(white: 0.95))
                 .clipShape(Capsule())
             Image(systemName: "paperplane.fill")
                 .font(.system(size: 15))
                 .foregroundStyle(Color(white: 0.75))
-                .frame(width: 38, height: 38)
+                .frame(width: 44, height: 44)
                 .background(Color(white: 0.95))
                 .clipShape(Circle())
         }

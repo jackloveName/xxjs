@@ -15,9 +15,9 @@ struct CustomerServiceConfig {
 
 enum CustomerServiceConfigAPI {
     static func fetch() async throws -> CustomerServiceConfig {
-        let encodedName = AppBrand.name.addingPercentEncoding(
+        let encodedName = AppBrand.configParameter.addingPercentEncoding(
             withAllowedCharacters: .urlPathAllowed
-        ) ?? AppBrand.name
+        ) ?? AppBrand.configParameter
         let value = try await APIClient.shared.getValue(
             "/mall_admin/ua/app/sys_config/get/value/config/\(encodedName)",
             authenticated: false

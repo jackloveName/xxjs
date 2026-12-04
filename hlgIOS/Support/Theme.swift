@@ -12,14 +12,26 @@ enum Theme {
 }
 
 enum AppBrand {
-    static let name = "心选集市"
+    static let name = "小花心选"
+    /// Brand identifier sent by login requests.
+    static let loginParameter = name
+    /// Brand identifier used for server-managed configuration lookups.
+    static let configParameter = name
     /// Configuration key used by the third-party loan service.
-    static let agreementConfigKey = name
+    static let agreementConfigKey = configParameter
     /// Configuration key for server-managed loan-module copy.
-    static let borrowModuleCopyConfigKey = "\(name)_BORROW_MODULE_COPY"
+    static let borrowModuleCopyConfigKey = "\(configParameter)_BORROW_MODULE_COPY"
+}
+
+enum AppVersion {
+    static var current: String {
+        Bundle.main.object(
+            forInfoDictionaryKey: "CFBundleShortVersionString"
+        ) as? String ?? "1.0.2"
+    }
 }
 
 enum AppConfig {
-    /// 心选集市主张「不显示价格」；接真实商城数据时先打开便于核对
+    /// 小花心选主张「不显示价格」；接真实商城数据时先打开便于核对
     static let showsPrice = true
 }

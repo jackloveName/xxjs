@@ -28,9 +28,10 @@ struct EmptyStateView: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 26)
-                        .frame(height: 42)
+                        .frame(height: 44)
                         .overlay(Capsule().stroke(Theme.accent, lineWidth: 1))
                 }
+                .buttonStyle(AppPressableButtonStyle())
                 .padding(.top, 8)
             }
             Spacer()

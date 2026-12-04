@@ -43,7 +43,7 @@ struct AccountCancellationView: View {
                             ProgressView()
                                 .tint(.white)
                         }
-                        Text("确认注销账号")
+                        Text("注销账号")
                             .font(.system(size: 15.5, weight: .semibold))
                     }
                     .foregroundStyle(.white)
@@ -52,7 +52,7 @@ struct AccountCancellationView: View {
                     .background(Color(red: 0.78, green: 0.17, blue: 0.12))
                     .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
                 .disabled(isSubmitting)
             }
             .padding(16)

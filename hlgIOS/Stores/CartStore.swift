@@ -106,6 +106,18 @@ final class CartStore: ObservableObject {
         await task.value
     }
 
+    func reset() {
+        loadTask?.cancel()
+        loadTask = nil
+        loadGeneration += 1
+        products = []
+        shops = []
+        shopId = 0
+        isLoading = false
+        errorMessage = nil
+        needsLogin = true
+    }
+
     private func performLoad(generation: Int) async {
         do {
             let response: CartResponse = try await APIClient.shared.get(

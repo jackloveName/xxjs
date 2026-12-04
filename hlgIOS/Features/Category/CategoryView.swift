@@ -36,7 +36,6 @@ struct CategoryView: View {
             }
         }
         .task { await viewModel.start() }
-        .onAppear { viewModel.shuffleForEntry() }
         .onChange(of: viewModel.selectedCategoryId) {
             failedImageProductIDs.removeAll()
         }
@@ -83,7 +82,7 @@ struct CategoryView: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
             }
         }
@@ -123,7 +122,8 @@ struct CategoryView: View {
                                 }
                             )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
+                        .contentShape(Rectangle())
                     }
 
                     paginationFooter
@@ -138,7 +138,7 @@ struct CategoryView: View {
 
     @ViewBuilder
     private var paginationFooter: some View {
-        if let error = viewModel.loadMoreErrorMessage {
+        if viewModel.loadMoreErrorMessage != nil {
             Button {
                 Task { await viewModel.retryLoadingMore() }
             } label: {
@@ -153,7 +153,7 @@ struct CategoryView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
         } else if viewModel.isLoadingMore {
             ProgressView()
                 .frame(maxWidth: .infinity)

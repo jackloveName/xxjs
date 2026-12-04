@@ -1,4 +1,5 @@
 import CoreLocation
+import Contacts
 import SwiftUI
 
 struct AddressEditView: View {
@@ -28,6 +29,7 @@ struct AddressEditView: View {
     @State private var isSaving = false
     @State private var errorText: String?
     @State private var showsMap = false
+    @State private var showsContactPicker = false
 
     private var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(
@@ -43,6 +45,10 @@ struct AddressEditView: View {
                     inputRow("收货人", text: $consignee, placeholder: "姓名")
                     divider
                     inputRow("手机号", text: $mobile, placeholder: "11 位手机号", keyboard: .numberPad)
+                    if address == nil {
+                        divider
+                        contactImportRow
+                    }
                     divider
                     regionRow
                     divider
@@ -71,6 +77,7 @@ struct AddressEditView: View {
             .padding(16)
         }
         .background(Theme.canvas)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(address == nil ? "新增地址" : "编辑地址")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -105,6 +112,17 @@ struct AddressEditView: View {
             if newValue.count > 50 {
                 detail = String(newValue.prefix(50))
             }
+        }
+        .sheet(isPresented: $showsContactPicker) {
+            ContactPickerView(
+                onSelect: { contact in
+                    showsContactPicker = false
+                    applyContact(contact)
+                },
+                onCancel: {
+                    showsContactPicker = false
+                }
+            )
         }
         .navigationDestination(isPresented: $showsMap) {
             MapPickerView(initial: coordinate) { coord, placemark, preferredName, preferredAddress in
@@ -142,6 +160,87 @@ struct AddressEditView: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 52)
+    }
+
+    private var contactImportRow: some View {
+        Button {
+            errorText = nil
+            showsContactPicker = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "person.text.rectangle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 34, height: 34)
+                    .background(Theme.accent.opacity(0.09))
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("从通讯录选择")
+                        .font(.system(size: 14.5, weight: .medium))
+                        .foregroundStyle(Theme.ink)
+                    Text("自动填写收货人和手机号")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Theme.ink3)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(white: 0.8))
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(AppPressableButtonStyle())
+        .accessibilityLabel("从通讯录选择收货人和手机号")
+    }
+
+    private func applyContact(_ contact: CNContact) {
+        let contactName = [
+            CNContactFormatter.string(from: contact, style: .fullName),
+            contact.organizationName,
+            contact.nickname
+        ]
+        .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .first { !$0.isEmpty }
+
+        let phoneNumber = contact.phoneNumbers
+            .lazy
+            .map(\.value.stringValue)
+            .compactMap(normalizedMobile)
+            .first
+
+        guard let phoneNumber else {
+            errorText = "所选联系人没有可用的 11 位手机号，请手动填写"
+            return
+        }
+
+        mobile = phoneNumber
+        if let contactName {
+            consignee = String(contactName.prefix(20))
+            errorText = nil
+        } else {
+            errorText = "已读取手机号，请手动填写收货人"
+        }
+    }
+
+    private func normalizedMobile(_ value: String) -> String? {
+        var digits = value.filter { $0.isASCII && $0.isNumber }
+        if digits.hasPrefix("0086"), digits.count > 11 {
+            digits.removeFirst(4)
+        } else if digits.hasPrefix("86"), digits.count > 11 {
+            digits.removeFirst(2)
+        }
+        guard digits.range(
+            of: "^1\\d{10}$",
+            options: .regularExpression
+        ) != nil else {
+            return nil
+        }
+        return digits
     }
 
     private var regionRow: some View {
@@ -189,11 +288,11 @@ struct AddressEditView: View {
                 Image(systemName: "map")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.accent)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 44, height: 44)
                     .background(Theme.accent.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .accessibilityLabel("在地图上选择位置")
 
             if isLoadingRegions {
@@ -218,7 +317,7 @@ struct AddressEditView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .padding(.horizontal, 10)
-                .frame(height: 32)
+                .frame(height: 44)
                 .frame(maxWidth: .infinity)
                 .background(Color(white: 0.96))
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))

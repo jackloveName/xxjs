@@ -32,7 +32,7 @@ struct ProfileEditView: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
 
                     VStack(spacing: 0) {
                         HStack(spacing: 12) {
@@ -80,6 +80,7 @@ struct ProfileEditView: View {
                 .padding(16)
             }
             .background(Theme.canvas)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("编辑资料")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -236,11 +236,11 @@ private struct AppUpdateView: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.ink2)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                     .accessibilityLabel("稍后更新")
                     .padding(14)
                 }
@@ -344,7 +344,7 @@ private struct AppUpdateView: View {
                             .background(Color(white: 0.95))
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 Button(action: openDownloadURL) {
@@ -356,7 +356,7 @@ private struct AppUpdateView: View {
                         .background(Theme.accent)
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
 
             Label(

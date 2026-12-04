@@ -86,7 +86,7 @@ enum MallAPI {
             "socialType": 6,
             "tempUid": "",
             "userName": userName,
-            "appBrand": AppBrand.name,
+            "appBrand": AppBrand.loginParameter,
             "osName": "iOS",
             "loginStatus": 2,
             "passWord": encrypted,
@@ -108,7 +108,7 @@ enum MallAPI {
             "socialType": 6,
             "tempUid": "",
             "userName": mobile,
-            "appBrand": AppBrand.name,
+            "appBrand": AppBrand.loginParameter,
             "osName": "iOS",
             "loginStatus": 1,
             "mobile": mobile,
@@ -143,7 +143,7 @@ enum MallAPI {
     static func userInfo(fresh: Bool = false) async throws -> UserProfile {
         var query = [
             "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"]
-                as? String ?? "1.0.0",
+                as? String ?? AppVersion.current,
             "osname": "iOS"
         ]
         if fresh {
@@ -435,9 +435,9 @@ enum MallAPI {
     }
 
     static func appUpdateConfig() async throws -> Any {
-        let encodedName = AppBrand.name.addingPercentEncoding(
+        let encodedName = AppBrand.configParameter.addingPercentEncoding(
             withAllowedCharacters: .urlPathAllowed
-        ) ?? AppBrand.name
+        ) ?? AppBrand.configParameter
         return try await APIClient.shared.getValue(
             "/mall_admin/ua/app/sys_config/get/value/config/\(encodedName)",
             authenticated: false

@@ -40,7 +40,7 @@ struct RefundListView: View {
                             } label: {
                                 card(item)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(AppPressableButtonStyle())
                         }
                     }
                     .padding(16)

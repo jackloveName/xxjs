@@ -82,7 +82,7 @@ struct SkuSelectorSheet: View {
                                         }
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(AppPressableButtonStyle())
                                 .disabled(!isAvailable(sku))
                             }
                         }
@@ -111,7 +111,7 @@ struct SkuSelectorSheet: View {
                     .background(Theme.accent)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(!canConfirm)
             .opacity(canConfirm ? 1 : 0.5)
             .padding(.horizontal, 20)
@@ -156,11 +156,11 @@ struct SkuSelectorSheet: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.ink2)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 44, height: 44)
                     .background(Color(white: 0.95))
                     .clipShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
         }
         .padding(20)
     }
@@ -178,7 +178,7 @@ struct SkuSelectorSheet: View {
                 quantity = min(limit, quantity + 1)
             }
         }
-        .frame(height: 34)
+        .frame(height: 44)
         .background(Color(white: 0.96))
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
@@ -188,9 +188,9 @@ struct SkuSelectorSheet: View {
             Image(systemName: systemName)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     private var stockText: String {

@@ -60,7 +60,7 @@ struct UserProfile: Codable, Hashable {
         if let mobile, mobile.count == 11 {
             return mobile.prefix(3) + "****" + mobile.suffix(4)
         }
-        return "心选用户"
+        return "小花心选用户"
     }
 
     var avatarPath: String? {

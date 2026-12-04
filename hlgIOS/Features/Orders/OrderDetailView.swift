@@ -332,7 +332,7 @@ struct OrderDetailView: View {
                             .background(Color(white: 0.95))
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 if detail.status == 1 {
@@ -347,7 +347,7 @@ struct OrderDetailView: View {
                             .background(Theme.accent)
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 if detail.canConfirmReceipt {
@@ -363,7 +363,7 @@ struct OrderDetailView: View {
                             .background(Theme.accent)
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
             }
         }

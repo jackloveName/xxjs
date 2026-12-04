@@ -51,14 +51,14 @@ struct MainTabView: View {
     @StateObject private var appUpdate = AppUpdateCenter.shared
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsLogin = false
-    @State private var pendingTab: MainTab?
+    @State private var didOfferInitialLogin = false
 
     var body: some View {
         TabView(selection: Binding(
             get: { router.tab },
             set: { tab in
                 if (tab == .cart || tab == .profile), !session.isLoggedIn {
-                    pendingTab = tab
+                    router.returnHome(resetNavigation: true)
                     showsLogin = true
                 } else {
                     router.select(tab)
@@ -77,10 +77,14 @@ struct MainTabView: View {
             .badge(cart.totalQuantity)
 
             ProfileView()
+                .id("\(session.isLoggedIn)-\(router.profileNavigationID)")
                 .tag(MainTab.profile)
                 .tabItem { Label("我的", systemImage: "person") }
         }
         .tint(Theme.accent)
+        .onAppear {
+            presentInitialLoginIfNeeded()
+        }
         .environmentObject(cart)
         .environmentObject(session)
         .environmentObject(borrow)
@@ -115,7 +119,6 @@ struct MainTabView: View {
         .onChange(of: session.isLoggedIn) { _, loggedIn in
             if !loggedIn {
                 showsLogin = false
-                pendingTab = nil
                 router.returnHome(resetNavigation: true)
             }
             if loggedIn {
@@ -124,19 +127,28 @@ struct MainTabView: View {
                     await borrow.refresh(profile: session.profile)
                 }
             } else {
+                cart.reset()
                 borrow.reset()
             }
         }
         .fullScreenCover(isPresented: $showsLogin, onDismiss: {
-            if session.isLoggedIn, let pendingTab {
-                router.select(pendingTab)
+            if session.isLoggedIn {
+                router.returnHome(resetNavigation: true)
             }
-            pendingTab = nil
         }) {
             NavigationStack {
                 LoginView()
                     .environmentObject(session)
+                    .environmentObject(router)
             }
+        }
+    }
+
+    private func presentInitialLoginIfNeeded() {
+        guard !didOfferInitialLogin else { return }
+        didOfferInitialLogin = true
+        if !session.isLoggedIn {
+            showsLogin = true
         }
     }
 }

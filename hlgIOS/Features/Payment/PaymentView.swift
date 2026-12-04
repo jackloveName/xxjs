@@ -114,7 +114,7 @@ struct PaymentView: View {
                     .background(Theme.accent)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
         }
@@ -202,7 +202,7 @@ struct PaymentView: View {
                 .background(state == .success ? Color(red: 0.20, green: 0.70, blue: 0.35) : Theme.accent)
                 .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(state == .paying || state == .waiting)
             .opacity(state == .paying || state == .waiting ? 0.75 : 1)
         }

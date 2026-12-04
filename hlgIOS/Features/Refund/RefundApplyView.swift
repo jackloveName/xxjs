@@ -79,6 +79,7 @@ struct RefundApplyView: View {
                 .padding(16)
             }
             .background(Theme.canvas)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("申请售后")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -143,7 +144,7 @@ struct RefundApplyView: View {
                         .background(applyType == option.0 ? Theme.accent.opacity(0.10) : Color(white: 0.96))
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
             Spacer()
         }

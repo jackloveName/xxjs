@@ -30,7 +30,7 @@ struct CartView: View {
                 await cart.load()
             }
         }
-        .id(router.cartNavigationID)
+        .id("\(session.isLoggedIn)-\(router.cartNavigationID)")
     }
 
     private var header: some View {
@@ -103,8 +103,9 @@ struct CartView: View {
                 Image(systemName: product.isCheckedValue ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 20))
                     .foregroundStyle(product.isCheckedValue ? Theme.accent : Color(white: 0.8))
+                    .appTouchTarget()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .padding(.top, 22)
 
             Color(white: 0.96)
@@ -125,8 +126,9 @@ struct CartView: View {
                         Image(systemName: "trash")
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.ink3)
+                            .appTouchTarget()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
                 }
 
                 Text(product.specText)
@@ -164,7 +166,7 @@ struct CartView: View {
                 Task { await cart.changeCount(product, delta: 1) }
             }
         }
-        .frame(height: 30)
+        .frame(height: 44)
         .background(Color(white: 0.96))
         .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
@@ -174,9 +176,9 @@ struct CartView: View {
             Image(systemName: systemName)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-                .frame(width: 30, height: 30)
+                .frame(width: 38, height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     private var checkoutBar: some View {
@@ -193,7 +195,7 @@ struct CartView: View {
                         .foregroundStyle(Theme.ink2)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
 
             Spacer()
 
@@ -217,7 +219,7 @@ struct CartView: View {
                     .background(cart.selectedProducts.isEmpty ? Color(white: 0.82) : Theme.accent)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(cart.selectedProducts.isEmpty)
         }
         .padding(.horizontal, 16)

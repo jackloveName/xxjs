@@ -8,7 +8,6 @@ struct CatalogView: View {
     @State private var showsSearch = false
     @State private var failedProductImageIDs: Set<Int> = []
     @State private var failedHeroImageIDs: Set<Int> = []
-    @State private var heroScrollID: Int?
     @State private var showsBackToTop = false
     @State private var showsBorrowAgreement = false
 
@@ -93,7 +92,7 @@ struct CatalogView: View {
                                     y: 5
                                 )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                         .accessibilityLabel("回到顶部")
                         .padding(.trailing, 18)
                         .padding(.bottom, 20)
@@ -114,10 +113,6 @@ struct CatalogView: View {
         }
         .id(router.homeNavigationID)
         .task { await viewModel.start() }
-        .onAppear {
-            heroScrollID = nil
-            viewModel.shuffleForEntry()
-        }
         .onChange(of: viewModel.selectedCategoryId) {
             failedProductImageIDs.removeAll()
             failedHeroImageIDs.removeAll()
@@ -162,12 +157,12 @@ struct CatalogView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 17))
                     .foregroundStyle(Theme.ink)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .background(Color.white)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Theme.line, lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .accessibilityLabel("搜索商品")
         }
         .padding(.horizontal, 20)
@@ -189,14 +184,13 @@ struct CatalogView: View {
                                 NavigationLink(value: product) {
                                     heroPage(product, width: proxy.size.width)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(AppPressableButtonStyle())
                                 .id(product.spuId)
                             }
                         }
                         .scrollTargetLayout()
                     }
                     .scrollTargetBehavior(.paging)
-                    .scrollPosition(id: $heroScrollID)
                     .scrollIndicators(.hidden)
                 }
             }
@@ -206,9 +200,6 @@ struct CatalogView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
-        .task(id: visibleHeroProducts.map(\.spuId)) {
-            await runHeroCarousel()
-        }
     }
 
     private func heroPage(_ product: Spu, width: CGFloat) -> some View {
@@ -288,33 +279,6 @@ struct CatalogView: View {
         }
     }
 
-    private func runHeroCarousel() async {
-        let productIDs = visibleHeroProducts.map(\.spuId)
-        guard productIDs.count > 1 else {
-            heroScrollID = productIDs.first
-            return
-        }
-        if heroScrollID == nil || !productIDs.contains(heroScrollID!) {
-            heroScrollID = productIDs[0]
-        }
-
-        while !Task.isCancelled {
-            do {
-                try await Task.sleep(for: .seconds(4))
-            } catch {
-                return
-            }
-            let currentIDs = visibleHeroProducts.map(\.spuId)
-            guard currentIDs.count > 1 else { continue }
-            let currentIndex = heroScrollID
-                .flatMap { currentIDs.firstIndex(of: $0) } ?? 0
-            let nextID = currentIDs[(currentIndex + 1) % currentIDs.count]
-            withAnimation(.easeInOut(duration: 0.45)) {
-                heroScrollID = nextID
-            }
-        }
-    }
-
     // MARK: - 分类
 
     private var categoryBar: some View {
@@ -335,14 +299,15 @@ struct CatalogView: View {
                                 .foregroundStyle(selected ? Color.white : Theme.ink2)
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
-                                .frame(height: 32)
+                                .frame(height: 38)
                                 .background(selected ? Theme.accent : Color.white)
                                 .clipShape(Capsule())
                                 .overlay(
                                     Capsule().stroke(selected ? Color.clear : Theme.line, lineWidth: 1)
                                 )
+                                .appTouchTarget()
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
                 }
             }
@@ -392,7 +357,8 @@ struct CatalogView: View {
                             }
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppPressableButtonStyle())
+                    .contentShape(Rectangle())
                     .onAppear {
                         if index >= 6 {
                             withAnimation(.easeInOut(duration: 0.2)) {
@@ -415,7 +381,7 @@ struct CatalogView: View {
 
     @ViewBuilder
     private var paginationFooter: some View {
-        if let error = viewModel.loadMoreErrorMessage {
+        if viewModel.loadMoreErrorMessage != nil {
             VStack(spacing: 8) {
                 Text("加载更多失败")
                     .font(.system(size: 12.5))
@@ -427,10 +393,10 @@ struct CatalogView: View {
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 22)
-                        .frame(height: 36)
+                        .frame(height: 44)
                         .overlay(Capsule().stroke(Theme.accent, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)
@@ -488,9 +454,10 @@ struct CatalogView: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 24)
-                    .frame(height: 38)
+                    .frame(height: 44)
                     .overlay(Capsule().stroke(Theme.accent, lineWidth: 1))
             }
+            .buttonStyle(AppPressableButtonStyle())
             .padding(.top, 4)
         }
         .padding(30)
@@ -547,6 +514,7 @@ struct ProductCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(spu.isAvailableForPurchase ? 1 : 0.58)
+        .contentShape(Rectangle())
     }
 }
 

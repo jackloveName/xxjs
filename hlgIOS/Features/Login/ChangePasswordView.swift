@@ -90,13 +90,14 @@ struct ChangePasswordView: View {
                     .background(Theme.accent)
                     .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AppPressableButtonStyle())
                 .disabled(isLoading)
                 .padding(.top, 6)
             }
             .padding(16)
         }
         .background(Theme.canvas)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("修改密码")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)

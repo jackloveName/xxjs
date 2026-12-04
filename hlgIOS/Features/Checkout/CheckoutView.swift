@@ -122,7 +122,7 @@ struct CheckoutView: View {
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     private var addressPicker: some View {
@@ -187,7 +187,7 @@ struct CheckoutView: View {
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
                 }
         }
@@ -287,7 +287,7 @@ struct CheckoutView: View {
                 .background(Theme.accent)
                 .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppPressableButtonStyle())
             .disabled(isSubmitting || cart.selectedProducts.isEmpty)
             .opacity(isSubmitting || cart.selectedProducts.isEmpty ? 0.7 : 1)
         }

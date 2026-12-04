@@ -63,12 +63,6 @@ final class CatalogViewModel: ObservableObject {
         }
     }
 
-    /// 每次重新进入首页/分类页时重新打乱，增强浏览探索感。
-    func shuffleForEntry() {
-        products = ShopOrdering.inStockFirst(products.shuffled())
-        syncHeroProducts()
-    }
-
     func loadProducts(reset: Bool) async {
         guard let categoryId = selectedCategoryId else { return }
         if reset {

@@ -7,6 +7,7 @@ struct ProfileView: View {
 
     @State private var showsLogin = false
     @State private var showsEdit = false
+    @State private var showsLogoutConfirmation = false
 
     var body: some View {
         NavigationStack {
@@ -20,28 +21,28 @@ struct ProfileView: View {
                         } label: {
                             row("我的订单", value: "", icon: "shippingbox")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
 
                         NavigationLink {
                             RefundListView()
                         } label: {
                             row("退款 / 售后", value: "", icon: "arrow.uturn.backward")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
 
                         NavigationLink {
                             FavoritesView()
                         } label: {
                             row("我的收藏", value: "", icon: "heart")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
 
                         NavigationLink {
                             NotificationsView()
                         } label: {
                             row("消息通知", value: "", icon: "bell")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
 
                     group {
@@ -51,7 +52,7 @@ struct ProfileView: View {
                             } label: {
                                 row("专属客服", value: "", icon: "message")
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(AppPressableButtonStyle())
                         }
 
                         NavigationLink {
@@ -59,20 +60,19 @@ struct ProfileView: View {
                         } label: {
                             row("收货地址", value: "", icon: "mappin.and.ellipse")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
 
                         NavigationLink {
                             SettingsView()
                         } label: {
                             row("设置", value: "", icon: "gearshape")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                     }
 
                     if session.isLoggedIn {
                         Button {
-                            session.signOut()
-                            router.returnHome(resetNavigation: true)
+                            showsLogoutConfirmation = true
                         } label: {
                             Text("退出登录")
                                 .font(.system(size: 15))
@@ -82,12 +82,12 @@ struct ProfileView: View {
                                 .background(Color(white: 0.95))
                                 .clipShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(AppPressableButtonStyle())
                         .padding(.horizontal, 16)
                         .padding(.top, 6)
                     }
 
-                    Text("\(AppBrand.name) v1.0.0\n本应用由\(AppBrand.name)直营，商品与售后由平台统一提供。")
+                    Text("\(AppBrand.name) v\(AppVersion.current)\n本应用由\(AppBrand.name)直营，商品与售后由平台统一提供。")
                         .font(.system(size: 11.5))
                         .foregroundStyle(Theme.ink3)
                         .multilineTextAlignment(.center)
@@ -105,6 +105,15 @@ struct ProfileView: View {
             .sheet(isPresented: $showsEdit) {
                 ProfileEditView()
                     .environmentObject(session)
+            }
+            .alert("确认退出登录？", isPresented: $showsLogoutConfirmation) {
+                Button("取消", role: .cancel) {}
+                Button("退出登录", role: .destructive) {
+                    session.signOut()
+                    router.returnHome(resetNavigation: true)
+                }
+            } message: {
+                Text("退出后需要重新登录才能查看订单、收藏和收货地址。")
             }
             .task {
                 await session.refreshProfile()
@@ -157,7 +166,7 @@ struct ProfileView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
-                            Text(session.isLoggedIn ? (session.profile?.displayName ?? "心选用户") : "点击登录 / 注册")
+                            Text(session.isLoggedIn ? (session.profile?.displayName ?? "小花心选用户") : "点击登录 / 注册")
                                 .font(.system(size: 19, weight: .semibold))
                                 .foregroundStyle(Theme.ink)
                             if session.isLoggedIn {
@@ -219,7 +228,7 @@ struct ProfileView: View {
             .padding(.horizontal, 16)
             .padding(.top, 12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppPressableButtonStyle())
     }
 
     private func masked(_ mobile: String) -> String {
@@ -228,9 +237,7 @@ struct ProfileView: View {
     }
 
     private func group<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 0) { content() }
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        VStack(spacing: 8) { content() }
             .padding(.horizontal, 16)
     }
 
@@ -255,12 +262,11 @@ struct ProfileView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color(white: 0.8))
         }
-        .padding(.horizontal, 16)
-        .frame(height: 52)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 56)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Theme.line).frame(height: 1).padding(.leading, 50)
-        }
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
